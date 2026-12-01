@@ -1,11 +1,10 @@
 import com.google.protobuf.gradle.*
-import com.vanniktech.maven.publish.SonatypeHost
 
 plugins {
     id("java-library")
-    id("com.google.protobuf") version "0.9.4"
+    id("com.google.protobuf") version "0.10.1"
     id("nebula.release") version "19.0.10"
-    id("com.vanniktech.maven.publish") version "0.28.0"
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 description = "Kody Java gRPC Client"
@@ -85,9 +84,9 @@ mavenPublishing {
             connection = "scm:git:git://github.com/KodyPay/kody-clientsdk-java.git"
             developerConnection = "scm:git:ssh://github.com/KodyPay/kody-clientsdk-java.git"
         }
-        signAllPublications()
-        publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     }
+    signAllPublications()
+    publishToMavenCentral(automaticRelease = true)
 }
 
 tasks.withType<PublishToMavenRepository> {
