@@ -5,7 +5,18 @@
     ],
     "packageRules": [
         {
-            "description": "samples/ and the cli/ demo are not published: they only follow the SDK itself (com.kodypay*), so the examples show the current release. Renovate tracks the published library (root build.gradle.kts), the Gradle wrapper and the GitHub Actions.",
+            "description": "Dependencies of the published library (root build.gradle.kts: grpc, protobuf-java, protoc) reach every customer at the next release: security fixes only, reviewed by a person. Build plugins, the Gradle wrapper and the GitHub Actions follow the shared policy.",
+            "matchFileNames": ["build.gradle.kts"],
+            "matchDepTypes": ["!plugin"],
+            "enabled": false,
+            "automerge": false
+        },
+        {
+            "description": "samples/ and the cli/ demo are not published: they only follow the SDK itself (com.kodypay*), so the examples show the current release, never automerged (samples/ is not built in CI). Security fixes still come through, reviewed by a person.",
+            "matchFileNames": ["samples/**", "cli/**"],
+            "automerge": false
+        },
+        {
             "matchFileNames": ["samples/**", "cli/**"],
             "matchPackageNames": ["!/^com\\.kodypay/"],
             "enabled": false
