@@ -1,0 +1,14 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "local>KodyPay/kp-renovate"
+    ],
+    "packageRules": [
+        {
+            "description": "samples/ and the cli/ demo are not published: they only follow the SDK itself (com.kodypay*), so the examples show the current release. Renovate tracks the published library (root build.gradle.kts), the Gradle wrapper and the GitHub Actions.",
+            "matchFileNames": ["samples/**", "cli/**"],
+            "matchPackageNames": ["!/^com\\.kodypay/"],
+            "enabled": false
+        }
+    ]
+}
