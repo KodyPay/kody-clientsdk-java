@@ -1,5 +1,4 @@
 import com.google.protobuf.gradle.*
-import com.vanniktech.maven.publish.SonatypeHost
 
 plugins {
     id("java-library")
@@ -85,9 +84,9 @@ mavenPublishing {
             connection = "scm:git:git://github.com/KodyPay/kody-clientsdk-java.git"
             developerConnection = "scm:git:ssh://github.com/KodyPay/kody-clientsdk-java.git"
         }
-        signAllPublications()
-        publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     }
+    signAllPublications()
+    publishToMavenCentral(automaticRelease = true)
 }
 
 tasks.withType<PublishToMavenRepository> {
