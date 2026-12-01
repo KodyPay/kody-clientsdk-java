@@ -3,6 +3,7 @@
     "extends": [
         "local>KodyPay/kp-renovate"
     ],
+    "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/test/**", "**/tests/**", "**/__fixtures__/**", "samples/**"],
     "packageRules": [
         {
             "description": "Dependencies of the published library (root build.gradle.kts: grpc, protobuf-java, protoc) reach every customer at the next release: security fixes only, reviewed by a person. Build plugins, the Gradle wrapper and the GitHub Actions follow the shared policy.",
@@ -12,12 +13,12 @@
             "automerge": false
         },
         {
-            "description": "samples/ and the cli/ demo are not published: they only follow the SDK itself (com.kodypay*), so the examples show the current release, never automerged (samples/ is not built in CI). Security fixes still come through, reviewed by a person.",
-            "matchFileNames": ["samples/**", "cli/**"],
+            "description": "The cli/ demo is not published: it only follows the SDK itself (com.kodypay*), never automerged. Security fixes still come through, reviewed by a person. samples/ is in ignorePaths: the examples are updated by hand.",
+            "matchFileNames": ["cli/**"],
             "automerge": false
         },
         {
-            "matchFileNames": ["samples/**", "cli/**"],
+            "matchFileNames": ["cli/**"],
             "matchPackageNames": ["!/^com\\.kodypay/"],
             "enabled": false
         }
