@@ -4,7 +4,7 @@ plugins {
 
 description = "Kody Java gRPC Client Sample"
 
-val kodyClientVersion = "1.6.14"
+val kodyClientVersion = "1.8.18"
 val protobufVersion = "4.27.3"
 val grpcVersion = "1.66.0"
 val log4jVersion = "2.23.0"
