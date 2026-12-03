@@ -20,7 +20,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'release' }}
+  # One group per PR or per tag: a queued release is never replaced by a newer one.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.client_payload.tag || inputs.kp_tag }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -153,7 +154,12 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
           PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
-          flags=(--latest); [ "${PRERELEASE}" = true ] && flags=(--prerelease --latest=false)
+          # Already there (re-run of a tag): nothing to do.
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists"; exit 0
+          fi
+          # Latest is left to GitHub (date and semver), so re-releasing an old tag does not take it.
+          flags=(); [ "${PRERELEASE}" = true ] && flags=(--prerelease --latest=false)
           gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
             --title "${TAG}" --notes "Generated from [kp-protocols-clientsdk ${TAG}](https://github.com/KodyPay/kp-protocols-clientsdk/releases/tag/${TAG})." \
             "${flags[@]}" ./*.jar
