@@ -1,0 +1,12 @@
+# Generates the Java sources of this SDK from kp-protocols-clientsdk's protos
+# (input given by the release workflow: the proto repository at a tag).
+# Keep the plugin versions equal to the runtime versions in build.gradle.kts
+# (protobufVersion 4.27.3 = protoc 27.3, grpcVersion 1.66.0).
+#   buf generate 'https://github.com/KodyPay/kp-protocols-clientsdk.git#ref=vX.Y.Z,subdir=src/main/proto'
+version: v2
+clean: true
+plugins:
+  - remote: buf.build/protocolbuffers/java:v27.3
+    out: gen/java
+  - remote: buf.build/grpc/java:v1.66.0
+    out: gen/java

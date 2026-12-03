@@ -1,7 +1,7 @@
 name: release
 
-# Builds the SDK from the code kp-protocols-clientsdk generates with Buf
-# (its reusable sdk-generate workflow), publishes it to Maven Central and
+# Generates the SDK with Buf (buf.gen.yaml here) from kp-protocols-clientsdk's
+# protos at the tag, builds it, publishes it to Maven Central and
 # creates this repository's release, with the kp-protocols-clientsdk tag as
 # version.
 # - proto-release: sent by kp-protocols-clientsdk's release workflow with the tag.
@@ -50,22 +50,8 @@ jobs:
           { echo "tag=${TAG}"; echo "version=${version}"; echo "prerelease=${prerelease}"; echo "publish=true"; } >> "$GITHUB_OUTPUT"
           echo "Release ${TAG} (version ${version}, prerelease ${prerelease})" >> "$GITHUB_STEP_SUMMARY"
 
-  generate:
-    needs: version
-    permissions:
-      contents: read
-    uses: KodyPay/kp-protocols-clientsdk/.github/workflows/sdk-generate.yaml@claude/project-thread-w9bj0j
-    with:
-      language: java
-      # TEMPORARY (with @claude/project-thread-w9bj0j above): PR builds generate from
-      # that branch until kp-protocols-clientsdk#174 is merged; then back to
-      # `ref: ${{ needs.version.outputs.tag }}` (main on PRs) and @main.
-      ref: ${{ needs.version.outputs.tag || 'claude/project-thread-w9bj0j' }}
-    secrets:
-      BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
-
   build:
-    needs: [version, generate]
+    needs: version
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -73,11 +59,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      # Installs buf and logs in to the BSR with BUF_TOKEN (remote plugins;
+      # without a token: 10 generations/hour per IP).
+      - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1.7.0
         with:
-          name: sdk-generated
-          path: sdk-generated
-      - run: mkdir -p gen && mv sdk-generated/java sdk-generated/proto gen/
+          version: 1.75.0
+          token: ${{ secrets.BUF_TOKEN }}
+          setup_only: true
+      # Protos of kp-protocols-clientsdk at the tag (main for pull requests):
+      # Java sources with buf.gen.yaml, .proto files shipped in the jar.
+      - name: Generate
+        env:
+          PROTO: https://github.com/KodyPay/kp-protocols-clientsdk.git#ref=${{ needs.version.outputs.tag || 'main' }},subdir=src/main/proto
+        run: |
+          buf generate "${PROTO}"
+          buf export "${PROTO}" --output gen/proto
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '21'
@@ -90,12 +86,16 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: gen
+          path: gen/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
           name: jar
           path: build/libs/kody-clientsdk-java-${{ needs.version.outputs.version }}.jar
           if-no-files-found: error
 
   publish:
-    needs: [version, generate, build]
+    needs: [version, build]
     if: ${{ needs.version.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     # Maven Central credentials and signing key are secrets of `release`,
@@ -109,9 +109,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: sdk-generated
-          path: sdk-generated
-      - run: mkdir -p gen && mv sdk-generated/java sdk-generated/proto gen/
+          name: gen
+          path: gen
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: '21'
