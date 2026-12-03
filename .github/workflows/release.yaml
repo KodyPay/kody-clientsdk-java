@@ -57,7 +57,10 @@ jobs:
     uses: KodyPay/kp-protocols-clientsdk/.github/workflows/sdk-generate.yaml@claude/project-thread-w9bj0j
     with:
       language: java
-      ref: ${{ needs.version.outputs.tag }}
+      # TEMPORARY (with @claude/project-thread-w9bj0j above): PR builds generate from
+      # that branch until kp-protocols-clientsdk#174 is merged; then back to
+      # `ref: ${{ needs.version.outputs.tag }}` (main on PRs) and @main.
+      ref: ${{ needs.version.outputs.tag || 'claude/project-thread-w9bj0j' }}
     secrets:
       BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
 
