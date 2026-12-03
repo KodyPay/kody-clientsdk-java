@@ -51,6 +51,7 @@ jobs:
       - validation
       - tagging
     runs-on: ubuntu-latest
+    environment: release
     outputs:
       artifact: ${{ steps.artifact-upload-step.outputs.artifact-url }}
     env:
@@ -60,9 +61,20 @@ jobs:
       ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.ORG_GRADLE_PROJECT_signingInMemoryKeyPassword }}
       ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.ORG_GRADLE_PROJECT_signingInMemoryKey }}
     steps:
+      # Short-lived token of the release GitHub App (bypass actor of the org
+      # ruleset tag-protection), replacing the GH_PUB_RELEASE PAT. The key is
+      # a secret of the `release` environment, readable from main only.
+      - name: Create release App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          token: ${{ secrets.GH_PUB_RELEASE }}
+          token: ${{ steps.app-token.outputs.token }}
       - name: Checkout proto repository
         run: |
           git clone https://github.com/KodyPay/kp-protocols-clientsdk.git proto-repo
