@@ -56,6 +56,7 @@ jobs:
       contents: read
     uses: KodyPay/kp-protocols-clientsdk/.github/workflows/sdk-generate.yaml@claude/project-thread-w9bj0j
     with:
+      language: java
       ref: ${{ needs.version.outputs.tag }}
     secrets:
       BUF_TOKEN: ${{ secrets.BUF_TOKEN }}
