@@ -20,8 +20,6 @@ Available languages:
 
 The advantages of using the Kody Client library instead of a REST API are:
 - Maintained by Kody.
-- Built-in authentication and increased security.
-- Built-in retries.
 - Idiomatic for each language.
 - Quicker development.
 - Backwards compatibility with new versions.
@@ -37,7 +35,7 @@ Install the Kody Java Client SDK using the following gradle snippet:
 
 ```kts
 dependencies {
-    implementation("com.kodypay.grpc:kody-clientsdk-java:1.7.30")
+    implementation("com.kodypay.grpc:kody-clientsdk-java:1.8.24")
 }
 ```
 The library can also be downloaded from [here](https://central.sonatype.com/artifact/com.kodypay.grpc/kody-clientsdk-java).
@@ -63,8 +61,17 @@ The test and live API calls are always compatible, only changing credentials and
 
 ### Host names
 
-- Development and test: `https://grpc-staging.kodypay.com`
-- Live: `https://grpc.kodypay.com`
+Pass the host name without `https://`, with port 443.
+
+Development and test:
+- Default: `grpc-staging.kodypay.com`
+- Asia: `grpc-staging-ap.kodypay.com`
+- Europe: `grpc-staging-eu.kodypay.com`
+
+Live:
+- Default: `grpc.kodypay.com`
+- Asia: `grpc-ap.kodypay.com`
+- Europe: `grpc-eu.kodypay.com`
 
 ## Documentation
 
